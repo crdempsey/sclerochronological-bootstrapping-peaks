@@ -1,9 +1,10 @@
-library(here)
-library(dplyr)
+#cleaning data from diagenetic signal and outliers
 
+library("dplyr")
+library("tidyverse")
 raw <- read.csv(here("data", "raw", "Gr2R.csv"))
 
-#Taking out diagenetic
+#Taking out diagenetic Mn
 Gr2_noMn <- raw %>% filter(Mn55_ppm <= 250)
 
 #Calculating IQR of Mg
@@ -34,8 +35,6 @@ Gr2_quantile_Sr <- Gr2_noMn %>%
     Sr88_ppm <= (Q3Sr + 1.5 * IQR_sr)
   )
 
-
-
 #Combining the Mg and Sr frame
 Gr2_cov <- inner_join(
   Gr2_quantile_Mg %>% select(original_index, Distance, Mg25_ppm, Mn55_ppm),
@@ -44,7 +43,7 @@ Gr2_cov <- inner_join(
 ) %>%
   arrange(Distance)
 
-#Rolling covariances
+#Rolling covariances (covariance over 90% percentile could be diagenetic)
 window_size <- 15
 
 Gr2_cov$cov_Sr_Mg <- zoo::rollapply(
@@ -67,9 +66,7 @@ thr_Sr_Mn <- quantile(Gr2_cov$cov_Sr_Mn, 0.90, na.rm = TRUE)
 Gr2_cov$cov_Sr_Mg[Gr2_cov$cov_Sr_Mg > thr_Sr_Mg] <- NA
 Gr2_cov$cov_Sr_Mn[Gr2_cov$cov_Sr_Mn > thr_Sr_Mn] <- NA
 
-clean <- Gr2_cov #combining for one run
-
-################
 # Report what was removed so the reader can judge it
+clean <- Gr2_cov 
 message(nrow(raw) - nrow(clean), " of ", nrow(raw), " rows removed during cleaning")
 write.csv(clean, here("data", "processed", "laser_data_cleaned"), row.names = FALSE)
