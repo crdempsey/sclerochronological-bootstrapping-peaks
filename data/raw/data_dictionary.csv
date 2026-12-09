@@ -1,0 +1,7 @@
+﻿File,Variable,Description,Units,Type,Allowed Values,Notes
+Gr2R,Absolute Time,Time of day,Military time,Time,00:00 - 23:59,
+Gr2R,Elapsed Time,Time of test,Seconds,Time,0 - 1638,
+Gr2R,Distance,Distance along sample,Microns,Distance,0-9832,
+Gr2R,Mg25_ppm,Mg concentration,PPM,Concentration,0 - 7915,
+Gr2R,Mn55_ppm,Mn concentration,PPM,Concentration,0 - 9009,
+Gr2R,Sr88_ppm,Sr concentration,PPM,Concentration,0 - 2596,
