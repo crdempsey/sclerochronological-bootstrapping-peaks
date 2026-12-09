@@ -1,8 +1,12 @@
-install.packages("zen4R")
-library(zen4R)
 
-# Zenodo DOI
-doi <- "10.5281/zenodo.25024130"
+# Zenodo download URL
+url <- paste0(
+  "https://zenodo.org/records/25024130/files/Gr2R.csv?download=1"
+)
 
-# Download files
-Gr2 <- download_zenodo(doi, path = "data")
+# Download CSV
+download.file(
+  url,
+  destfile = "data/raw/Gr2R.csv",
+  mode = "wb"
+)
