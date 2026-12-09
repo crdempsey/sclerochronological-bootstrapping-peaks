@@ -1,4 +1,7 @@
-#cleaning data from diagenetic signal and outliers
+#02_clean.R
+# Purpose: cleaning data from diagenetic signal and outliers
+# Inputs: data/processed/Gr2R.csv
+# Outputs: data/processed/laser_data_cleaned.csv
 
 library("dplyr")
 library("tidyverse")
