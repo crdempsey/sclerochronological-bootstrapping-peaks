@@ -12,7 +12,8 @@ Can we develop a methodology using bootstrapping to determine significant peaks 
 ## How to reproduce
 1. Install R (≥ 4.4) and RStudio.
 2. Clone this repository and open `project-name.Rproj`.
-3. In the R console run `source("run_all.R")`.
+3. Run 01_downloads.R and 02_cleans.R in data>raw
+4. In the R console run `source("run_all.R")`.
 This installs the exact package versions (renv), rebuilds all outputs, and renders
 the report.
 Expected run time: ~20 minutes.
