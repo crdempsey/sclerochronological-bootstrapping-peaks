@@ -163,30 +163,33 @@ p_clean <- p_clean[order(p_clean$elem, p_clean$Distance),
                      "prominence", "p_label", "significant")]
 #clean and organize the table 
 
-## bootstrap uncertainty for each observed feature
+#bootstrap uncertainty for each observed feature
 tol <- 50   
 
-#error bars
+#empty columns
 p_clean$prom_lo   <- NA_real_
 p_clean$prom_hi   <- NA_real_
 p_clean$found_pct <- NA_real_
 
+#minimum size a peak is to count
+#1 SD away
 thr <- c(Mg25 = sd(ma_Mg, na.rm = TRUE), Sr88 = sd(ma_Sr, na.rm = TRUE))
 
-for (r in seq_len(nrow(p_clean))) {   # loop through table, one feature at a time
-  bl <- if (p_clean$elem[r] == "Mg25") boot_Mg else boot_Sr
-  th <- unname(thr[p_clean$elem[r]])  # same 1 SD threshold the observed features passed
+for (r in seq_len(nrow(p_clean))) {   #loop through table, one peak at a time
+  bl <- if (p_clean$elem[r] == "Mg25") boot_Mg else boot_Sr #right type of bootstraps
+  th <- unname(thr[p_clean$elem[r]])  #same 1 SD threshold the observed features passed
   
-  # prominence of the matching bootstrap feature (within tol um, above threshold)
+#Look at runkeep only peaks that are within 50 µm of your real peak and bigger 
+#than the threshold.
   pr <- sapply(bl, function(b) {
     near <- b[abs(b$Distance - p_clean$Distance[r]) <= tol &
                 b$prominence > th, ]
     if (nrow(near) == 0) NA else max(near$prominence)
   })
   
-  p_clean$prom_lo[r]   <- quantile(pr, 0.025, na.rm = TRUE)   # error bars
-  p_clean$prom_hi[r]   <- quantile(pr, 0.975, na.rm = TRUE)
-  p_clean$found_pct[r] <- 100 * mean(!is.na(pr))              # % of runs feature appears
+  p_clean$prom_lo[r]   <- quantile(pr, 0.025, na.rm = TRUE) #lower end of error bars
+  p_clean$prom_hi[r]   <- quantile(pr, 0.975, na.rm = TRUE) #higher end of error bars
+  p_clean$found_pct[r] <- 100 * mean(!is.na(pr))  # % of runs peak appears
 }
 
 #save results
