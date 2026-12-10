@@ -80,7 +80,7 @@ ggsave(file.path("output", "figures", "Gr2_Mg_moving_average.png"), Mg_ma_fig,
 ggsave(file.path("output", "figures", "Gr2_Sr_moving_average.png"), Sr_ma_fig,
        width = 10, height = 5, dpi = 300)
 
-## Mg plot (ppm)
+#Mg prominence plot 
 Mg_prominence_raw <- ggplot(Gr2_cov, aes(Distance, Mg25_detrended_ma + mu_Mg)) +
   gr2_vlines +
   geom_line(colour = "forestgreen", na.rm = TRUE) +
@@ -95,7 +95,7 @@ Mg_prominence_raw <- ggplot(Gr2_cov, aes(Distance, Mg25_detrended_ma + mu_Mg)) +
        y = "Mg moving average (ppm)") +
   theme_bw()
 
-## Sr plot (ppm)
+#Sr prominence plot 
 Sr_prominence_raw <- ggplot(Gr2_cov, aes(Distance, Sr88_detrended_ma + mu_Sr)) +
   gr2_vlines +
   geom_line(colour = "steelblue", na.rm = TRUE) +
@@ -134,8 +134,9 @@ print(p_clean, row.names = FALSE)
 write.csv(p_clean, file.path("output","tables","peak_pvalues_clean.csv"), row.names = FALSE)
 
 
-#graphs
+#Bootstrapping graphs
 
+#Mg boostrapping figure
 Mg_boostrap_peaks <- ggplot(ma_df[ma_df$elem == "Mg25", ], aes(Distance, ma_ppm)) +
   gr2_vlines +
   scale_x_continuous(breaks = seq(0, 12000, by = 1000)) +
@@ -150,6 +151,7 @@ Mg_boostrap_peaks <- ggplot(ma_df[ma_df$elem == "Mg25", ], aes(Distance, ma_ppm)
        title = "Gr2 Mg prominent peaks (bootstrapped)") +
   theme_bw()
 
+#Sr boostrapping figure
 Sr_bootstrap_peaks <- ggplot(ma_df[ma_df$elem == "Sr88", ], aes(Distance, ma_ppm)) +
   gr2_vlines +
   scale_x_continuous(breaks = seq(0, 12000, by = 1000)) +
@@ -174,16 +176,18 @@ ggsave(file.path("output", "figures", "Gr2_Sr_troughs.png"), Sr_bootstrap_peaks,
        width = 10, height = 5, dpi = 300)
 
 
-# main summary table: the features that passed your filters
+#main summary table: the features that pass filters
 write.csv(p_clean, file.path("output", "tables", "Gr2_peak_pvalues_summary.csv"),
           row.names = FALSE)
 
+#all feature summary
 write.csv(p_all[order(p_all$elem, p_all$Distance),
                 c("elem", "type", "Distance", "height", "prominence",
                   "p_value", "significant")],
           file.path("output", "tables", "Gr2_all_features_pvalues.csv"),
           row.names = FALSE)
 
+#summary counts 
 summary_tbl <- data.frame(
   elem          = c("Mg25", "Sr88"),
   n_features    = c(sum(p_clean$elem == "Mg25"), sum(p_clean$elem == "Sr88")),

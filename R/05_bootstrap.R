@@ -8,8 +8,6 @@
 #Smooth it the same way
 #Find the biggest peak (or trough) and record its prominence
 
-##BOOTSTRAP BEGINS HERE
-
 # shuffle noise in chunks of 150
 shuffle_blocks <- function(e, blk = 150) {
   starts <- sample(1:(length(e) - blk + 1), ceiling(length(e) / blk), replace = TRUE)
@@ -173,25 +171,28 @@ p_clean$prom_lo   <- NA_real_
 p_clean$prom_hi   <- NA_real_
 p_clean$found_pct <- NA_real_
 
-for (r in seq_len(nrow(p_clean)))#loop through table 1 feature at a time
-  {
+thr <- c(Mg25 = sd(ma_Mg, na.rm = TRUE), Sr88 = sd(ma_Sr, na.rm = TRUE))
+
+for (r in seq_len(nrow(p_clean))) {   # loop through table, one feature at a time
   bl <- if (p_clean$elem[r] == "Mg25") boot_Mg else boot_Sr
-  #pick right boostrap results
+  th <- unname(thr[p_clean$elem[r]])  # same 1 SD threshold the observed features passed
+  
+  # prominence of the matching bootstrap feature (within tol um, above threshold)
   pr <- sapply(bl, function(b) {
-    near <- b[abs(b$Distance - p_clean$Distance[r]) <= tol, ]
+    near <- b[abs(b$Distance - p_clean$Distance[r]) <= tol &
+                b$prominence > th, ]
     if (nrow(near) == 0) NA else max(near$prominence)
   })
   
-  p_clean$prom_lo[r]   <- quantile(pr, 0.025, na.rm = TRUE)
+  p_clean$prom_lo[r]   <- quantile(pr, 0.025, na.rm = TRUE)   # error bars
   p_clean$prom_hi[r]   <- quantile(pr, 0.975, na.rm = TRUE)
-#error bars
-  p_clean$found_pct[r] <- 100 * mean(!is.na(pr))
-#percent of runs where feature appears
+  p_clean$found_pct[r] <- 100 * mean(!is.na(pr))              # % of runs feature appears
 }
 
 #save results
 saveRDS(list(p_clean = p_clean, x = x,
              ma_Mg = ma_Mg, ok_Mg = ok_Mg,
              ma_Sr = ma_Sr, ok_Sr = ok_Sr,
-             mu_Mg = mu_Mg, mu_Sr = mu_Sr),
+             mu_Mg = mu_Mg, mu_Sr = mu_Sr,
+             gr2_vlines = gr2_vlines),
         "gr2_results.rds")
