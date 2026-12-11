@@ -5,6 +5,8 @@
 
 library("dplyr")
 library("tidyverse")
+library("readr")
+library("here")
 raw <- read.csv(here("data", "raw", "Gr2R.csv"))
 
 #Taking out diagenetic Mn
