@@ -196,6 +196,5 @@ for (r in seq_len(nrow(p_clean))) {   #loop through table, one peak at a time
 saveRDS(list(p_clean = p_clean, x = x,
              ma_Mg = ma_Mg, ok_Mg = ok_Mg,
              ma_Sr = ma_Sr, ok_Sr = ok_Sr,
-             mu_Mg = mu_Mg, mu_Sr = mu_Sr,
-             gr2_vlines = gr2_vlines),
+             mu_Mg = mu_Mg, mu_Sr = mu_Sr),
         "gr2_results.rds")
